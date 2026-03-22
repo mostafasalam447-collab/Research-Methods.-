@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Methods Quiz</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #2c1654, #4a235a, #1a1a6e);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+.sticky {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: linear-gradient(90deg, #2c1654, #1a1a6e);
+  color: #fff; padding: 10px 20px;
+  box-shadow: 0 3px 20px rgba(0,0,0,0.5);
+}
+.sticky-inner {
+  max-width: 860px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.pill { padding: 5px 13px; border-radius: 20px; font-size:.85em; font-weight:700; white-space:nowrap; }
+.pill-q { background: rgba(255,255,255,.15); }
+.pill-c { background: rgba(39,174,96,.35);  border: 1px solid #27ae60; }
+.pill-w { background: rgba(231,76,60,.35);  border: 1px solid #e74c3c; }
+.pill-p { background: rgba(243,156,18,.35); border: 1px solid #f39c12; }
+.prog-wrap { flex:1; background: rgba(255,255,255,.15); border-radius:10px; height:8px; min-width:60px; overflow:hidden; }
+.prog-fill  { background: linear-gradient(90deg,#9b59b6,#f39c12); height:100%; border-radius:10px; transition:width .4s; }
+
+#startScreen {
+  max-width: 700px; margin: 90px auto 0; padding: 35px;
+  background: #fff; border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4); text-align: center;
+}
+#startScreen h1 { color:#2c1654; font-size:1.9em; margin-bottom:6px; }
+#startScreen .sub { color:#666; margin-bottom:22px; font-size:.95em; }
+.filter-group { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:16px 0 20px; }
+.filter-btn {
+  padding:8px 18px; border:2px solid #2c1654; border-radius:20px;
+  background:#fff; color:#2c1654; cursor:pointer; font-size:.9em; transition:all .2s;
+}
+.filter-btn.active, .filter-btn:hover { background:#2c1654; color:#fff; }
+.start-info { color:#555; margin-bottom:18px; font-size:.95em; }
+.btn-start {
+  padding:14px 0; width:100%; border:none; border-radius:12px;
+  background:linear-gradient(135deg,#2c1654,#9b59b6);
+  color:#fff; font-size:1.1em; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.btn-start:hover { opacity:.9; transform:translateY(-2px); }
+
+#quizWrapper { display:none; padding-top: 75px; }
+
+.q-card {
+  max-width: 860px; margin: 20px auto; padding: 28px 32px;
+  background: #fff; border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.25);
+  border-left: 5px solid #2c1654;
+  transition: border-color .3s;
+}
+.q-card.answered-correct { border-left-color: #27ae60; }
+.q-card.answered-wrong   { border-left-color: #e74c3c; }
+.q-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.q-num {
+  background: #2c1654; color:#fff;
+  width:34px; height:34px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:.9em; flex-shrink:0;
+}
+.cat-tag {
+  background: linear-gradient(135deg,#2c1654,#9b59b6);
+  color:#fff; padding:3px 11px; border-radius:20px; font-size:.75em;
+}
+.q-text { font-size:1.08em; font-weight:600; color:#1a1a2e; line-height:1.55; margin-bottom:16px; }
+.opts { display:flex; flex-direction:column; gap:9px; }
+.opt {
+  padding:11px 16px; border:2px solid #e0e0e0; border-radius:11px;
+  cursor:pointer; font-size:.97em; text-align:left;
+  background:#fff; color:#333; transition:all .18s;
+}
+.opt:hover:not(:disabled) { border-color:#2c1654; background:#f5f0ff; transform:translateX(4px); }
+.opt.correct { border-color:#27ae60; background:#eafaf1; color:#1a5c38; font-weight:700; }
+.opt.wrong   { border-color:#e74c3c; background:#fdf2f2; color:#922b21; }
+.opt:disabled { cursor:default; }
+.q-feedback {
+  margin-top:13px; padding:11px 15px; border-radius:10px;
+  font-size:.88em; line-height:1.55; display:none;
+}
+.q-feedback.correct { background:#eafaf1; border-left:4px solid #27ae60; color:#1a5c38; }
+.q-feedback.wrong   { background:#fdf2f2; border-left:4px solid #e74c3c; color:#922b21; }
+
+.submit-wrap { max-width:860px; margin:24px auto; text-align:center; }
+.btn-submit {
+  padding:15px 60px; border:none; border-radius:14px;
+  background:linear-gradient(135deg,#2c1654,#9b59b6);
+  color:#fff; font-size:1.15em; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.btn-submit:hover { opacity:.9; transform:translateY(-2px); }
+.btn-submit:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+#resultsBox {
+  max-width:860px; margin:24px auto; padding:35px;
+  background:#fff; border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4); text-align:center; display:none;
+}
+#resultsBox h2 { color:#2c1654; font-size:1.9em; margin-bottom:10px; }
+.score-circle {
+  width:150px; height:150px; border-radius:50%;
+  background:linear-gradient(135deg,#2c1654,#9b59b6);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  margin:18px auto; color:#fff; box-shadow:0 8px 30px rgba(44,22,84,.35);
+}
+.score-circle .big   { font-size:2.6em; font-weight:700; }
+.score-circle .small { font-size:.88em; opacity:.85; }
+.result-msg { font-size:1.05em; color:#444; margin:12px 0 22px; }
+.stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+.stat-card  { border-radius:14px; padding:14px 10px; text-align:center; }
+.stat-card.c { background:#eafaf1; border:2px solid #27ae60; }
+.stat-card.w { background:#fdf2f2; border:2px solid #e74c3c; }
+.stat-card.p { background:#fff8e1; border:2px solid #f39c12; }
+.stat-card .num { font-size:1.9em; font-weight:700; }
+.stat-card.c .num { color:#27ae60; }
+.stat-card.w .num { color:#e74c3c; }
+.stat-card.p .num { color:#f39c12; }
+.stat-card .lbl { font-size:.82em; color:#666; margin-top:4px; }
+.btn-re, .btn-home {
+  width:100%; padding:13px; border:none; border-radius:12px;
+  font-size:1.05em; font-weight:700; cursor:pointer; margin-bottom:10px; transition:all .2s;
+}
+.btn-re   { background:linear-gradient(135deg,#2c1654,#9b59b6); color:#fff; }
+.btn-home { background:#f0f0f0; color:#444; }
+.btn-re:hover   { opacity:.9; transform:translateY(-2px); }
+.btn-home:hover { background:#e0e0e0; }
+.review-section { text-align:left; margin-top:22px; }
+.review-section h3 { color:#2c1654; margin-bottom:14px; }
+.rev-item { padding:12px 15px; border-radius:10px; margin-bottom:10px; font-size:.9em; line-height:1.55; }
+.rev-item.wrong { background:#fdf2f2; border-left:4px solid #e74c3c; }
+.rev-item .rt  { font-weight:bold; margin-bottom:4px; }
+.rev-item .exp { font-size:.85em; color:#666; margin-top:4px; }
+</style>
+</head>
+<body>
+
+<div class="sticky" id="stickyBar">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">Q 0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <h1>📊 Research Methods Quiz</h1>
+  <p class="sub">Research & Biostatistics — MCQ Exam Practice</p>
+  <h3 style="color:#2c1654;margin-bottom:8px;">اختار الموضوع</h3>
+  <div class="filter-group">
+    <button class="filter-btn active" onclick="selectCat('all',this)">📚 الكل</button>
+    <button class="filter-btn" onclick="selectCat('spss',this)">💻 SPSS & Tools</button>
+    <button class="filter-btn" onclick="selectCat('sample',this)">🔬 Sample & Population</button>
+    <button class="filter-btn" onclick="selectCat('study',this)">📋 Study Designs</button>
+    <button class="filter-btn" onclick="selectCat('data',this)">📈 Data Collection</button>
+    <button class="filter-btn" onclick="selectCat('stats',this)">🔢 Statistics</button>
+  </div>
+  <p class="start-info" id="qCount">عدد الأسئلة: جاري...</p>
+  <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+</div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" disabled>عرض النتيجة 🎯</button>
+  </div>
+  <div id="resultsBox">
+    <h2>🎉 انتهى الاختبار!</h2>
+    <div class="score-circle">
+      <span class="big" id="rScore">0</span>
+      <span class="small">من <span id="rTotal">0</span></span>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="num" id="rC">0</div><div class="lbl">✅ صح</div></div>
+      <div class="stat-card w"><div class="num" id="rW">0</div><div class="lbl">❌ غلط</div></div>
+      <div class="stat-card p"><div class="num" id="rP">0%</div><div class="lbl">📊 النسبة</div></div>
+    </div>
+    <button class="btn-re"   onclick="startQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-home" onclick="goHome()">🏠 الصفحة الرئيسية</button>
+    <div class="review-section" id="reviewDiv"></div>
+  </div>
+</div>
+
+<script>
+const ALL = [
+  // ===== SPSS & TOOLS =====
+  {q:"As regard SPSS (Statistical Package of Social Science), which of the following is correct for it?",
+   opts:["Computer software","Paper documents","Archive paper documents","Voice documents"],
+   c:0, exp:"SPSS هو برنامج كمبيوتر (Computer software) يُستخدم لتحليل البيانات الإحصائية في العلوم الاجتماعية والصحية.", cat:"spss"},
+
+  // ===== SAMPLE & POPULATION =====
+  {q:"Which of the following is the definition of sample?",
+   opts:["Results of research","Selected number of individual cases or research subjects drawn from a larger population for a specific study","Outcomes of research","Equal motivation"],
+   c:1, exp:"العينة = عدد مختار من الحالات الفردية أو موضوعات البحث، مسحوبة من مجتمع أكبر لدراسة محددة.", cat:"sample"},
+  {q:"As regard the type of samples, which of the following is correct?",
+   opts:["Representative samples only","Non-representative samples only","Representative samples and non-representative samples","Cannot be classified"],
+   c:2, exp:"أنواع العينات تنقسم إلى: عينات تمثيلية (Representative) وعينات غير تمثيلية (Non-representative).", cat:"sample"},
+  {q:"........... is the list of sources of information.",
+   opts:["Operative list","Reference list","Waiting list","Search list"],
+   c:1, exp:"Reference list = قائمة المراجع، وهي قائمة مصادر المعلومات المستخدمة في البحث.", cat:"sample"},
+
+  // ===== STUDY DESIGNS =====
+  {q:"Which is correct for snap shot study?",
+   opts:["Cross sectional study","Longitudinal study","Cohort study","Appropriate for rare cases"],
+   c:0, exp:"الدراسة المقطعية (Cross sectional study) تُعرف بأنها دراسة لحظية أو snapshot study لأنها تقيس في نقطة زمنية واحدة.", cat:"study"},
+  {q:"As regard longitudinal study, which of the following is correct?",
+   opts:["Cannot be applied","Equal cross sectional study","Snap shot study","Cohort study"],
+   c:3, exp:"الدراسة الطولية (Longitudinal study) مثالها دراسة الكوهورت (Cohort study) — تتابع نفس المجموعة عبر الزمن.", cat:"study"},
+  {q:"As regard longitudinal study, which of the following is correct? (exam version 2)",
+   opts:["Cannot be applied","Equal cross sectional study","Snap shot study","Study the specific population at different points of time"],
+   c:3, exp:"الدراسة الطولية = دراسة مجموعة محددة من السكان عند نقاط زمنية مختلفة على مدى فترة طويلة.", cat:"study"},
+  {q:"When do we conduct a cross sectional study?",
+   opts:["To estimate the prevalence of health condition","To estimate the behavior and risk factor of the disease","To learn about the characteristic of attitude of individuals","All of the above"],
+   c:3, exp:"الدراسة المقطعية تُجرى لتقدير: معدل الانتشار، السلوك وعوامل الخطر، وخصائص المواقف — أي كل ما سبق.", cat:"study"},
+  {q:"As regard criteria of research questions, which of the following is correct?",
+   opts:["Non specific","Non reasonable","Question should fulfil criteria of FINER and PICO","Difficult to answer"],
+   c:2, exp:"أسئلة البحث الجيدة يجب أن تحقق معايير FINER (Feasible, Interesting, Novel, Ethical, Relevant) وPICO.", cat:"study"},
+
+  // ===== DATA COLLECTION =====
+  {q:"Which of the following is considered correct for quantitative data collection?",
+   opts:["Numerical data collection","Can not be counted","Answers of open ended question","Non numerical data collection"],
+   c:0, exp:"جمع البيانات الكمية (Quantitative) = جمع البيانات الرقمية (Numerical data collection) القابلة للقياس والعد.", cat:"data"},
+  {q:"Which of the following is correct for content analysis?",
+   opts:["Is a quantitative method of research","Qualitative method of research","Quantitative method and qualitative","Analysis of messages in random method"],
+   c:0, exp:"تحليل المحتوى (Content analysis) هو أساساً طريقة بحث كمية لتحليل المحتوى والرسائل بشكل منهجي.", cat:"data"},
+  {q:"Which of the following is correct for in-depth interviews?",
+   opts:["Method of quantitative data collection","Method of qualitative data collection","Non qualitative method of data collection","Non quantitative data collection"],
+   c:1, exp:"المقابلات المعمّقة (In-depth interviews) هي طريقة لجمع البيانات النوعية (Qualitative data collection).", cat:"data"},
+  {q:"Which of the following is correct for Response rate?",
+   opts:["Number of responses","Percentage of the sample that returned the completed surveys","Number of outcomes","Number of results"],
+   c:1, exp:"معدل الاستجابة (Response rate) = النسبة المئوية من العينة التي أعادت الاستبيانات مكتملة.", cat:"data"},
+
+  // ===== STATISTICS =====
+  {q:"Quantitative study design measures which of the following?",
+   opts:["Beliefs","Attitude","Outcomes of research","Magnitude of the problem"],
+   c:3, exp:"تصميم الدراسة الكمية يقيس حجم المشكلة (Magnitude of the problem) بأرقام وإحصاءات قابلة للقياس.", cat:"stats"},
+  {q:"Which is correct for the median?",
+   opts:["The average","The mean","Is the median of a set value","All of the above"],
+   c:3, exp:"الوسيط (Median) = المتوسط = المنتصف = وسيط مجموعة من القيم — كل هذه التعريفات صحيحة للوسيط.", cat:"stats"},
+];
+
+let selCat='all', questions=[], answered=0, score=0, wrong=0;
+
+function catLabel(c){
+  return{spss:'💻 SPSS & Tools', sample:'🔬 Sample & Population', study:'📋 Study Designs', data:'📈 Data Collection', stats:'🔢 Statistics'}[c]||c;
+}
+function shuffle(a){return[...a].sort(()=>Math.random()-0.5);}
+
+function selectCat(cat,btn){
+  selCat=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const n=cat==='all'?ALL.length:ALL.filter(q=>q.cat===cat).length;
+  document.getElementById('qCount').textContent=`عدد الأسئلة: ${n} سؤال`;
+}
+
+function startQuiz(){
+  const pool=selCat==='all'?ALL:ALL.filter(q=>q.cat===selCat);
+  questions=shuffle(pool);
+  answered=0; score=0; wrong=0;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('quizWrapper').style.display='block';
+  document.getElementById('stickyBar').style.display='block';
+  updateSticky();
+  renderCards();
+}
+
+function renderCards(){
+  const container=document.getElementById('cardsContainer');
+  container.innerHTML='';
+  questions.forEach((q,i)=>{
+    const shuffledOpts=shuffle(q.opts.map((o,oi)=>({text:o,orig:oi})));
+    const card=document.createElement('div');
+    card.className='q-card'; card.id='card-'+i;
+    const optsHtml=shuffledOpts.map(opt=>`
+      <button class="opt" data-orig="${opt.orig}" onclick="checkAns(${i},${opt.orig},${q.c},'${escExp(q.exp)}')">
+        ${opt.text}
+      </button>`).join('');
+    card.innerHTML=`
+      <div class="q-header">
+        <div class="q-num">${i+1}</div>
+        <div class="cat-tag">${catLabel(q.cat)}</div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts" id="opts-${i}">${optsHtml}</div>
+      <div class="q-feedback" id="fb-${i}"></div>`;
+    container.appendChild(card);
+  });
+  document.getElementById('submitBtn').disabled=true;
+}
+
+function escExp(s){return s.replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+function checkAns(qIdx,chosen,correct,exp){
+  const optsDiv=document.getElementById('opts-'+qIdx);
+  if(optsDiv.querySelector('.correct,.wrong')) return;
+  const isOk=parseInt(chosen)===parseInt(correct);
+  Array.from(optsDiv.querySelectorAll('.opt')).forEach(btn=>{
+    btn.disabled=true;
+    if(parseInt(btn.dataset.orig)===parseInt(correct)) btn.classList.add('correct');
+    else if(parseInt(btn.dataset.orig)===parseInt(chosen)&&!isOk) btn.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb-'+qIdx);
+  fb.style.display='block';
+  fb.className='q-feedback '+(isOk?'correct':'wrong');
+  fb.textContent=(isOk?'✅ صح! ':'❌ غلط. ')+exp;
+  const card=document.getElementById('card-'+qIdx);
+  card.classList.add(isOk?'answered-correct':'answered-wrong');
+  if(isOk) score++; else wrong++;
+  answered++;
+  updateSticky();
+  if(answered===questions.length) document.getElementById('submitBtn').disabled=false;
+}
+
+function updateSticky(){
+  const total=questions.length, done=score+wrong;
+  const pct=done>0?Math.round(score/done*100):0;
+  const prog=total>0?Math.round(answered/total*100):0;
+  document.getElementById('sNum').textContent=`${answered}/${total} أجبت`;
+  document.getElementById('sC').textContent=`✅ ${score}`;
+  document.getElementById('sW').textContent=`❌ ${wrong}`;
+  document.getElementById('sP').textContent=`📊 ${pct}%`;
+  document.getElementById('sFill').style.width=prog+'%';
+}
+
+function showResults(){
+  const total=questions.length;
+  const pct=Math.round(score/total*100);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rTotal').textContent=total;
+  document.getElementById('rC').textContent=score;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=pct+'%';
+  document.getElementById('rMsg').textContent=
+    pct>=90?'🌟 ممتاز! أنت متقن مناهج البحث!':
+    pct>=75?'👏 جيد جداً! استمر في المذاكرة!':
+    pct>=60?'👍 جيد! راجع المواضيع الضعيفة!':'📚 تحتاج مراجعة أكثر، حاول تاني!';
+  const rev=document.getElementById('reviewDiv');
+  rev.innerHTML='<h3>📋 الإجابات الخاطئة للمراجعة:</h3>';
+  let hasWrong=false;
+  questions.forEach((q,i)=>{
+    const card=document.getElementById('card-'+i);
+    if(card&&card.classList.contains('answered-wrong')){
+      hasWrong=true;
+      rev.innerHTML+=`<div class="rev-item wrong">
+        <div class="rt">❌ ${q.q}</div>
+        <div>✅ الإجابة الصحيحة: <strong>${q.opts[q.c]}</strong></div>
+        <div class="exp">${q.exp}</div>
+      </div>`;
+    }
+  });
+  if(!hasWrong) rev.innerHTML='<p style="color:#27ae60;text-align:center;padding:20px;">🎉 كل إجاباتك صحيحة!</p>';
+  document.getElementById('resultsBox').style.display='block';
+  document.getElementById('resultsBox').scrollIntoView({behavior:'smooth'});
+}
+
+function goHome(){
+  document.getElementById('quizWrapper').style.display='none';
+  document.getElementById('stickyBar').style.display='none';
+  document.getElementById('startScreen').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.onload=()=>{
+  document.getElementById('stickyBar').style.display='none';
+  document.getElementById('qCount').textContent=`عدد الأسئلة: ${ALL.length} سؤال`;
+};
+</script>
+</body>
+</html>
+
